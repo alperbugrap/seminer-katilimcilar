@@ -1,0 +1,32 @@
+name: Katılımcı kontrolü
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Selamla
+        run: echo "Merhaba! Bu iş her push ve Pull Request'te otomatik çalışıyor."
+
+      - name: Dosya adlarını kontrol et
+        run: |
+          hatali=0
+          for f in katilimcilar/*; do
+            ad=$(basename "$f")
+            if ! echo "$ad" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*\.md$'; then
+              echo "::error file=$f::Dosya adı kurala uymuyor: $ad (örnek: ayse-yilmaz.md)"
+              hatali=1
+            fi
+          done
+          exit $hatali
+
+      - name: Katılımcıları say
+        run: |
+          sayi=$(ls katilimcilar/*.md | grep -v '/ornek.md$' | wc -l)
+          echo "Şu ana kadar $sayi katılımcı var."
